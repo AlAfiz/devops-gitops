@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: devops-api
-          image: ghcr.io/alafiz/devops-api:92375f225aae55c609052091e2f17e52fffc94f4
+          image: ghcr.io/alafiz/devops-api@sha256:0612c079aa0ff5544aa392e62e143fdd190204c1952ec5d28c057e6a327d0aa4
           ports:
           - containerPort: 8080
           env:
