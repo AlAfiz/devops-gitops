@@ -14,14 +14,14 @@ spec:
     spec:
       containers:
         - name: devops-api
-          image: ghcr.io/alafiz/devops-api@sha256:0612c079aa0ff5544aa392e62e143fdd190204c1952ec5d28c057e6a327d0aa4
+          image: ghcr.io/alafiz/devops-api@sha256:0fccb60465052b46140ca59f23b0521d118d6abc33fdf242753fb7a65e1cf230
           ports:
-          - containerPort: 8080
+            - containerPort: 8080
           env:
-          - name: ENVIRONMENT
-            value: base
-          - name: APP_VERSION
-            value: "1.0.0"
+            - name: ENVIRONMENT
+              value: base
+            - name: APP_VERSION
+              value: "1.0.0"
           resources:
             requests:
               cpu: "100m"
