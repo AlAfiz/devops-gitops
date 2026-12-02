@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: devops-api
-          image: ghcr.io/alafiz/devops-api@sha256:0fccb60465052b46140ca59f23b0521d118d6abc33fdf242753fb7a65e1cf230
+          image: ghcr.io/alafiz/devops-api@sha256:9ad2f303063edf774f0bf53c1c0fc2a9d46188db23ea4acc0f805c738b5d956e
           ports:
             - containerPort: 8080
           env:
@@ -35,9 +35,11 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /healthz
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 3
