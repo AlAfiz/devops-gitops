@@ -1,0 +1,37 @@
+name: CD build and push for prod
+on: workflow_dispatch
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout devops-gitops
+        uses: actions/checkout@v4
+      - name: Extract dev image digest
+        run: |
+          DIGEST=$(grep -oE 'sha256:[a-f0-9]{64}' overlays/dev/kustomization.yaml | head -n 1)
+            if [ -z "$DIGEST" ]; then
+              echo "Error: no sha256 digest found in overlays/dev/kustomization.yaml"
+              exit 1
+            fi
+            echo "DEV_DIGEST=$DIGEST" >> "$GITHUB_ENV"
+      - name: Update prod overlay image digest
+        working-directory: overlays/prod
+        run: |
+          kustomize edit set image ghcr.io/alafiz/devops-api=ghcr.io/alafiz/devops-api@${{ env.DEV_DIGEST }}
+      - name: Create a pull_request in devops-gitops
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: promote-prod-image
+          commit-message: "chore(prod): promote devops-api to ${{ env.DEV_DIGEST }}"
+          delete-branch: true
+          title: "chore(prod): promote devops-api to ${{ env.DEV_DIGEST }}"
+          body: |
+            Manual production promotion triggered by @${{ github.actor }} from 'dev' overlay.
+
+            - **Environment:** `prod`
+            - **Image:** `ghcr.io/alafiz/devops-api@${{ env.DEV_DIGEST }}`
+            - **Source Overlay:** 'overlays/dev/kustomization.yaml'
