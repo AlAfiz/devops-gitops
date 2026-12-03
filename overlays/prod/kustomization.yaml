@@ -3,18 +3,21 @@ kind: Kustomization
 namespace: prod
 resources:
   - ../../base
+images:
+  - name: ghcr.io/alafiz/devops-api
+    digest: sha256:9ad2f303063edf774f0bf53c1c0fc2a9d46188db23ea4acc0f805c738b5d956e
 patches:
--  patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: devops-api
-    spec:
-      replicas: 3
-      template:
-        spec:
-          containers:
-            - name: devops-api
-              env:
-                - name: ENVIRONMENT
-                  value: prod
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: devops-api
+      spec:
+        replicas: 3
+        template:
+          spec:
+            containers:
+              - name: devops-api
+                env:
+                  - name: ENVIRONMENT
+                    value: prod
