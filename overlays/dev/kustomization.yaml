@@ -2,22 +2,23 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: dev
 resources:
-  - ../../base
+- ../../base
 images:
-  - name: ghcr.io/alafiz/devops-api
-    digest: sha256:9ad2f303063edf774f0bf53c1c0fc2a9d46188db23ea4acc0f805c738b5d956e
+- digest: sha256:71139ebc2caaf40b76d51083d2738393ea1c8afdd0276f70bf24afa488fba0c8
+  name: ghcr.io/alafiz/devops-api
+  newName: ghcr.io/alafiz/devops-api
 patches:
-  - patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: devops-api
-      spec:
-        replicas: 1
-        template:
-          spec:
-            containers:
-              - name: devops-api
-                env:
-                  - name: ENVIRONMENT
-                    value: dev
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: devops-api
+    spec:
+      replicas: 1
+      template:
+        spec:
+          containers:
+            - name: devops-api
+              env:
+                - name: ENVIRONMENT
+                  value: dev
