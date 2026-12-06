@@ -92,15 +92,15 @@ Review and merge the revert PR into `AlAfiz/devops-gitops:main`. Argo CD will de
 
 ### Path B — Targeted Fix (Probe / Worker / Resource Tuning)
 
-Use this path when rollback does not resolve the failure (e.g., Gunicorn concurrency limits, CPU/memory sizing, or probe thresholds require tuning). Always validate in `dev` before promoting to `prod`.
+Use this path when rollback does not resolve the failure (e.g., Gunicorn concurrency limits, CPU/memory sizing, or probe thresholds require tuning). To prevent simultaneous `dev` + `prod` blast radius (see [INC-001](../postmortems/001-gunicorn-liveness-outage.md)), **never edit `base/deployment.yaml` directly before validating in `dev`**, and **never pin image digests in `base/`**.
 
-1. **Apply the fix via PR (never pin image digests in `base/`):**
-   - _Application/runtime change (e.g., Gunicorn flags or code fix):_ Open and merge a PR in `AlAfiz/devops-application`. CI will run linting, unit tests, and Trivy scanning, push a new immutable `@sha256` digest to GHCR, and automatically open a `dev` promotion PR in `AlAfiz/devops-gitops`.
-   - _Manifest/resource/probe change:_ Open a PR in `AlAfiz/devops-gitops` updating `base/deployment.yaml` (probes/resources) or `overlays/dev/` without placing image digests in `base/`.
-2. **Validate in `dev` first:** Merge the `dev` PR, wait for `devops-api-dev` to sync in Argo CD, and confirm `0` restarts and healthy `/healthz` responses in the `dev` namespace.
-3. **Promote to `prod` through the gated workflow:**
-   - In `AlAfiz/devops-gitops`, navigate to **Actions → `CD build and push for prod` (`promote-prod.yml`) → Run workflow** using branch **`main`**.
-   - Review the generated `chore(prod): promote devops-api to sha256:...` Pull Request and merge it into `main` to let Argo CD roll `prod`.
+1. **Stage the fix in `dev` only via PR:**
+   - _Application/runtime change (e.g., Gunicorn flags or code fix):_ Open and merge a PR in `AlAfiz/devops-application`. CI runs linting, unit tests, and Trivy scanning, pushes a new immutable `@sha256` digest to GHCR, and automatically opens a `dev` promotion PR updating `overlays/dev/kustomization.yaml` in `AlAfiz/devops-gitops`.
+   - _Manifest/probe/resource change:_ Open a PR in `AlAfiz/devops-gitops` adding a Kustomize patch strictly inside `overlays/dev/` so `prod` remains completely untouched during testing.
+2. **Validate in `dev` first:** Merge the `dev` PR, wait for `devops-api-dev` to report `Synced` and `Healthy` in Argo CD, and confirm `0` restarts and steady `HTTP/1.1 200 OK` `/healthz` responses in the `dev` namespace.
+3. **Promote the verified fix to `prod` via gated PR:**
+   - _For image promotions:_ In `AlAfiz/devops-gitops`, navigate to **Actions → `CD build and push for prod` (`promote-prod.yml`) → Run workflow** on branch **`main`**, then review and merge the generated `chore(prod): promote devops-api to sha256:...` PR.
+   - _For verified probe/resource tuning:_ Open a second PR in `AlAfiz/devops-gitops` promoting the proven settings into `base/deployment.yaml` (removing the temporary `overlays/dev/` patch so both environments stay aligned) or into `overlays/prod/` if the tuning is production-specific, then merge after review so Argo CD rolls `prod`.
 
 ---
 
@@ -127,7 +127,7 @@ kubectl get pod -n "$NS" -l app=devops-api -o jsonpath='{range .items[*]}{.metad
 kubectl port-forward svc/devops-api -n "$NS" 8081:80 >/dev/null 2>&1 &
 PF_PID=$!
 sleep 2
-curl -i [http://127.0.0.1:8081/healthz](http://127.0.0.1:8081/healthz)
+curl -i http://127.0.0.1:8081/healthz
 kill "$PF_PID"
 ```
 
