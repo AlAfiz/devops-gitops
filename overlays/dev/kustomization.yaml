@@ -4,7 +4,7 @@ namespace: dev
 resources:
 - ../../base
 images:
-- digest: sha256:a4079bd47f9ec9551fa2477d86c867de3f342c0fc7a81f9e34259373f2595b6a
+- digest: sha256:3ad6b569343d289980db496c19b00b3e5a3a06cc9e4ae9a139dad3a87659ba2a
   name: ghcr.io/alafiz/devops-api
   newName: ghcr.io/alafiz/devops-api
 patches:
