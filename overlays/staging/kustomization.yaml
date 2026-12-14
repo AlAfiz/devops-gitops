@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: staging
+resources:
+  - ../../base
+images:
+  - digest: sha256:dbbfabab9de8c0125042b41f4dcef5988b2137c3f1bf093347ffe17c9ef268bc
+    name: ghcr.io/alafiz/devops-api
+    newName: ghcr.io/alafiz/devops-api
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: devops-api
+      spec:
+        replicas: 2
+        template:
+          spec:
+            containers:
+              - name: devops-api
+                env:
+                  - name: ENVIRONMENT
+                    value: staging
