@@ -1,2 +1,2 @@
 * @AlAfiz 
-/overlays/prod/ @AlAfiz
+/overlays/staging/ @AlAfiz /overlays/prod/ @AlAfiz
