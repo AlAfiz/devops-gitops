@@ -2,6 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: devops-api
+  labels:
+    app: devops-api
+    tier: backend
 spec:
   replicas: 1
   selector:
@@ -11,6 +14,7 @@ spec:
     metadata:
       labels:
         app: devops-api
+        tier: backend
     spec:
       containers:
         - name: devops-api
@@ -22,6 +26,10 @@ spec:
               value: base
             - name: APP_VERSION
               value: "1.0.0"
+            - name: REDIS_HOST
+              value: redis
+            - name: REDIS_PORT
+              value: "6379"
           resources:
             requests:
               cpu: "100m"
@@ -31,7 +39,7 @@ spec:
               memory: "256Mi"
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
