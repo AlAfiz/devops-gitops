@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-web
+  labels:
+    app: devops-web
+    tier: frontend
+spec:
+  selector:
+    matchLabels:
+      app: devops-web
+  template:
+    metadata:
+      labels:
+        app: devops-web
+        tier: frontend
+    spec:
+      containers:
+        - name: devops-web
+          image: ghcr.io/alafiz/devops-web
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ENVIRONMENT
+              value: base
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: API_URL
+              value: "http://devops-api"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devops-web
+  labels:
+    app: devops-web
+    tier: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: devops-web
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
