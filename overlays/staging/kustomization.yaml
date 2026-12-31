@@ -2,40 +2,40 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: staging
 resources:
-  - ../../base
+- ../../base
 images:
-  - digest: sha256:fec550d9012d9558ac7012c6988991dd1eb06fd9dfb7abcb7514fc782a44b47b
-    name: ghcr.io/alafiz/devops-api
-    newName: ghcr.io/alafiz/devops-api
-  - digest: sha256:2fbabeaa508bb745681448555ddb927d5f3033100e7ea0822255ac361e29e12d
-    name: ghcr.io/alafiz/devops-web
-    newName: ghcr.io/alafiz/devops-web
+- digest: sha256:8fe12e65db7c7895515b5705518a93ea82ed7bd8a2ad952076ccbff2272d60d2
+  name: ghcr.io/alafiz/devops-api
+  newName: ghcr.io/alafiz/devops-api
+- digest: sha256:2fbabeaa508bb745681448555ddb927d5f3033100e7ea0822255ac361e29e12d
+  name: ghcr.io/alafiz/devops-web
+  newName: ghcr.io/alafiz/devops-web
 patches:
-  - patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: devops-api
-      spec:
-        replicas: 2
-        template:
-          spec:
-            containers:
-              - name: devops-api
-                env:
-                  - name: ENVIRONMENT
-                    value: staging
-  - patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: devops-web
-      spec:
-        replicas: 2
-        template:
-          spec:
-            containers:
-              - name: devops-web
-                env:
-                  - name: ENVIRONMENT
-                    value: staging
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: devops-api
+    spec:
+      replicas: 2
+      template:
+        spec:
+          containers:
+            - name: devops-api
+              env:
+                - name: ENVIRONMENT
+                  value: staging
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: devops-web
+    spec:
+      replicas: 2
+      template:
+        spec:
+          containers:
+            - name: devops-web
+              env:
+                - name: ENVIRONMENT
+                  value: staging
